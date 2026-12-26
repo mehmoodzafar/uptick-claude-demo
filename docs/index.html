@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ask Claude about your Uptick jobs (sample)</title>
+<meta name="description" content="A sample of Claude reading jobs, defects, quotes and invoices from Uptick, read only. Made up data.">
+<style>
+:root{--ink:#1c2428;--soft:#56636a;--paper:#eef0ec;--card:#fff;--line:#d3d8d2;--tag:#ffcf33;--tagsoft:#fff3c4;--dark:#1f2b30;--ok:#1d6b4a;--bad:#a92f1d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
+h1,h2,.tab,.pill{font-family:Bahnschrift,"DIN Alternate","Roboto Condensed","Segoe UI",sans-serif}
+.wrap{max-width:1240px;margin:0 auto;padding:22px 20px 40px}
+.note{display:inline-block;background:var(--tag);padding:4px 12px;font-size:14px;font-weight:600;border-radius:3px}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:12px 0 6px;letter-spacing:-.01em;text-wrap:balance}
+.lead{margin:0 0 20px;color:var(--soft);max-width:66ch}
+.grid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:18px;align-items:start}
+.chat{background:var(--dark);color:#f3f5f2;border-radius:10px;padding:18px}
+.chat h2,.data h2{font-size:18px;margin:0 0 12px}
+.qs{display:flex;flex-direction:column;gap:7px}
+.qs button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 13px;border:1px solid #4b5c63;border-radius:7px;font-size:15px;line-height:1.35}
+.qs button:hover{border-color:var(--tag)}
+.qs button[aria-pressed=true]{background:var(--tag);color:var(--ink);border-color:var(--tag);font-weight:600}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #4aa3df;outline-offset:2px}
+form{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:7px;border:1px solid #4b5c63;background:#28363c;color:#fff}
+input::placeholder{color:#b3c0c4}
+form button{font:inherit;font-weight:600;border:0;border-radius:7px;padding:0 18px;background:#f3f5f2;color:var(--ink);cursor:pointer}
+.ans{background:#f8f9f6;color:var(--ink);border-radius:9px;padding:15px 16px;margin-top:14px;min-height:215px}
+.ans .you{color:var(--soft);font-size:14px;margin:0 0 8px}
+.ans p{margin:0 0 8px}.ans ul{margin:0 0 10px;padding-left:19px}.ans li{margin:3px 0}
+.src{font-size:14px;color:var(--soft);border-top:1px solid var(--line);padding-top:8px;margin:0}
+.data{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.log{list-style:none;margin:0 0 14px;padding:0;font:14px/1.5 Consolas,ui-monospace,monospace}
+.log li{padding:5px 10px;background:#f1f3ef;border-radius:5px;margin-bottom:4px;overflow-wrap:anywhere}
+.log b{color:var(--ok)}.log .no{color:var(--bad)}
+.tabs{display:flex;flex-wrap:wrap;gap:4px}
+.tab{border:1px solid var(--line);background:#f1f3ef;color:var(--ink);padding:7px 12px;font-size:15px;border-radius:6px;cursor:pointer}
+.tab[aria-selected=true]{background:var(--dark);color:#fff;border-color:var(--dark)}
+.scroll{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;color:var(--soft);font-weight:600;padding:6px 8px;border-bottom:2px solid var(--line);white-space:nowrap}
+td{padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n{white-space:nowrap}
+tr.hit td{background:var(--tagsoft)}tr.hit td:first-child{box-shadow:inset 5px 0 0 var(--tag);font-weight:600}
+.key{font-size:14px;color:var(--soft);margin:10px 0 0}.key i{display:inline-block;width:13px;height:13px;background:var(--tag);vertical-align:-2px;margin-right:5px}
+.low{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.low section{border-top:3px solid var(--ink);padding-top:12px}
+.low h2{font-size:20px;margin:0 0 8px}.low ol,.low ul{margin:0;padding-left:20px}.low li{margin:5px 0}
+a{color:#1b5f86}
+footer{margin-top:26px;color:var(--soft);font-size:14px}
+@media(max-width:860px){.grid,.low{grid-template-columns:minmax(0,1fr)}.wrap{padding:16px 14px 32px}.chat,.data{padding:14px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<span class="note">Sample with made up data. Not connected to a real Uptick account.</span>
+<h1>Ask Claude about your Uptick jobs</h1>
+<p class="lead">Pick a question. You get the answer, what was read from Uptick to find it, and the exact records used.</p>
+<div class="grid">
+<div class="chat">
+<h2>Questions your office might ask</h2>
+<div class="qs" id="qs"></div>
+<form id="f"><input id="q" aria-label="Type a question" placeholder="Or type: overdue jobs, unpaid invoices..." autocomplete="off"><button>Ask</button></form>
+<div class="ans" id="ans" aria-live="polite"></div>
+</div>
+<div class="data">
+<h2>What was read from Uptick</h2>
+<ul class="log" id="log"></ul>
+<div class="tabs" role="tablist" aria-label="Uptick records" id="tabs"></div>
+<div class="scroll" id="tbl"></div>
+<p class="key"><i></i>Yellow rows were used in the answer</p>
+</div>
+</div>
+<div class="low">
+<section><h2>How the real one connects</h2>
+<ol><li>You create an API app inside your Uptick control panel.</li><li>Sign in once with read only access.</li><li>A small server (MCP) turns "read jobs" and "read defects" into tools Claude can use.</li><li>You add that server to your Claude and ask in plain words.</li><li>It gets its own login and stays under <a href="https://support.uptickhq.com/en/articles/17778652-uptick-api-fair-use-policy" rel="noopener">Uptick's limit</a> of 200 requests a minute (standard plan).</li></ol></section>
+<section><h2>What is real on this page</h2>
+<ul><li>Answers are worked out live from the sample records by simple rules. No AI runs on this page.</li><li>Record types (tasks, properties, remarks, defect quotes, invoices) use the names Uptick's API uses.</li><li>There is no tool that can change anything. Try the last question.</li></ul></section>
+</div>
+<footer>Built by Mehmood Zafar as a self-made sample, not client work. Not made or approved by Uptick or Anthropic. Every company, person and job here is invented.</footer>
+</div>
+<script>
+const D=86400000,now=new Date();now.setHours(12,0,0,0);
+const day=n=>new Date(+now+n*D),fmt=n=>day(n).toLocaleDateString('en-AU',{weekday:'short',day:'numeric',month:'short'}),aud=n=>'$'+n.toLocaleString('en-AU');
+const T={
+tasks:{name:'Jobs',api:'tasks',cols:['Job','Property','Work','Technician','Due','Status'],rows:[
+['T-1041','Wattle Court Apartments','Monthly sprinkler test','Priya N.',-6,'Scheduled'],
+['T-1042','Kestrel House','Annual fire door check','Tom R.',-3,'In progress'],
+['T-1043','Dockside Storage','Extinguisher service','Priya N.',-1,'Scheduled'],
+['T-1044','Marri Street School','Alarm panel test','Sam L.',1,'Scheduled'],
+['T-1045','Wattle Court Apartments','Exit light test','Tom R.',2,'Scheduled'],
+['T-1046','Bluegum Medical Centre','Hydrant flow test','Priya N.',4,'Scheduled'],
+['T-1047','Kestrel House','Pump room service','Sam L.',6,'Scheduled'],
+['T-1038','Bluegum Medical Centre','Smoke detector test','Sam L.',-9,'Done']]},
+remarks:{name:'Defects',api:'remarks',cols:['Defect','Property','Problem','Level','Found','Quote'],rows:[
+['R-310','Wattle Court Apartments','Sprinkler valve leaking, level 2','Critical',-12,'None'],
+['R-311','Kestrel House','Fire door 3 does not close','Critical',-8,'DQ-88'],
+['R-312','Marri Street School','Exit light out, hall B','Minor',-7,'None'],
+['R-313','Dockside Storage','Alarm panel battery failed','Critical',-5,'None'],
+['R-314','Bluegum Medical Centre','Hose reel cabinet blocked','Minor',-4,'DQ-89'],
+['R-315','Kestrel House','Pump pressure below limit','Critical',-2,'DQ-90']]},
+defectquotes:{name:'Defect quotes',api:'defectquotes',cols:['Quote','Property','For','Amount','Sent','Status'],rows:[
+['DQ-88','Kestrel House','R-311',1240,-7,'Waiting for client'],
+['DQ-89','Bluegum Medical Centre','R-314',310,-3,'Approved'],
+['DQ-90','Kestrel House','R-315',3850,-1,'Waiting for client'],
+['DQ-85','Marri Street School','R-298',920,-21,'Waiting for client']]},
+invoices:{name:'Invoices',api:'invoices',cols:['Invoice','Client','Amount','Sent','Status'],rows:[
+['INV-702','Wattle Strata Group',2180,-47,'Unpaid'],
+['INV-709','Kestrel Offices Pty',1465,-33,'Unpaid'],
+['INV-715','Marri Street School',890,-12,'Unpaid'],
+['INV-698','Bluegum Health',3320,-51,'Paid'],
+['INV-718','Dockside Storage',640,-4,'Unpaid']]}};
+const R=(t,f)=>T[t].rows.filter(f),ids=a=>a.map(r=>r[0]),late=n=>n===1?'1 day late':n+' days late',ago=n=>n===1?'1 day':n+' days';
+const Q=[
+{q:'Which critical defects have no quote yet?',k:/defect(?! quote)|critical|remark|problem/i,run(){const a=R('remarks',r=>r[3]==='Critical'&&r[5]==='None');
+ return{tab:'remarks',hit:ids(a),log:[['remarks','level critical',R('remarks',r=>r[3]==='Critical').length],['defectquotes','for those defects',2]],head:`${a.length} critical defects have no quote yet:`,li:a.map(r=>`<b>${r[1]}</b>: ${r[2]}. Found ${ago(-r[4])} ago (${r[0]})`),end:`Oldest first. ${a[0][1]} has waited longest.`}}},
+{q:'Which jobs are overdue?',k:/overdue|late|behind/i,run(){const a=R('tasks',r=>r[4]<0&&r[5]!=='Done');
+ return{tab:'tasks',hit:ids(a),log:[['tasks','due before today, not done',a.length]],head:`${a.length} jobs are overdue:`,li:a.map(r=>`<b>${r[1]}</b>: ${r[2]}, ${late(-r[4])}, ${r[3]} (${r[0]})`),end:`Priya has ${a.filter(r=>r[3]==='Priya N.').length} of them.`}}},
+{q:'What is each technician doing in the next 7 days?',k:/technician|week|next|schedule|who/i,run(){const a=R('tasks',r=>r[4]>=0&&r[4]<=7&&r[5]!=='Done'),by={};a.forEach(r=>(by[r[3]]=by[r[3]]||[]).push(r));
+ return{tab:'tasks',hit:ids(a),log:[['tasks','due in the next 7 days',a.length]],head:`${a.length} jobs in the next 7 days:`,li:Object.entries(by).map(([n,l])=>`<b>${n}</b>: ${l.map(r=>`${r[2]} at ${r[1]}, ${fmt(r[4])}`).join('; ')}`),end:''}}},
+{q:'How much is waiting in defect quotes?',k:/quote|approv|waiting/i,run(){const a=R('defectquotes',r=>r[5]==='Waiting for client').sort((x,y)=>x[4]-y[4]);
+ return{tab:'defectquotes',hit:ids(a),log:[['defectquotes','waiting for client',a.length]],head:`${aud(a.reduce((s,r)=>s+r[3],0))} is waiting in ${a.length} quotes:`,li:a.map(r=>`<b>${r[1]}</b>: ${aud(r[3])}, sent ${ago(-r[4])} ago (${r[0]})`),end:`${a[0][1]} is the one to chase first.`}}},
+{q:'Which invoices are unpaid for more than 30 days?',k:/invoice|unpaid|money|paid|owe/i,run(){const a=R('invoices',r=>r[4]==='Unpaid'&&r[3]<-30);
+ return{tab:'invoices',hit:ids(a),log:[['invoices','unpaid, sent over 30 days ago',a.length]],head:`${a.length} invoices, ${aud(a.reduce((s,r)=>s+r[2],0))} in total:`,li:a.map(r=>`<b>${r[1]}</b>: ${aud(r[2])}, sent ${ago(-r[3])} ago (${r[0]})`),end:''}}},
+{q:'Mark job T-1043 as done',k:/mark|close|delete|change|update|done|cancel|create|add\b/i,run(text){if(text)return{tab,hit:[],log:[['no','No tool to change, add or delete anything. Nothing was sent to Uptick.']],head:`I can't do that. This link is read only.`,li:['It can look things up, nothing else'],end:'Someone on your team can make the change in Uptick.'};
+ return{tab:'tasks',hit:['T-1043'],log:[['tasks','job T-1043',1],['no','No tool to change a job. Nothing was sent to Uptick.']],head:`I can't do that. This link is read only.`,li:[`T-1043 is still <b>${T.tasks.rows[2][5]}</b>: ${T.tasks.rows[2][2]} at ${T.tasks.rows[2][1]}`],end:'Someone on your team can mark it done in Uptick.'}}}];
+const $=i=>document.getElementById(i);let tab='remarks',hit=[],timer;
+function cell(t,i,v){const c=T[t].cols[i];return typeof v!=='number'?v:c==='Amount'?aud(v):fmt(v)}
+function table(){const t=T[tab];$('tabs').innerHTML=Object.keys(T).map(k=>`<button class="tab" role="tab" aria-selected="${k===tab}" data-t="${k}">${T[k].name}</button>`).join('');
+ $('tbl').innerHTML=`<table><thead><tr>${t.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${t.rows.map(r=>`<tr class="${hit.includes(r[0])?'hit':''}">${r.map((v,i)=>`<td${typeof v==='number'||/^(DQ|R|T|INV)-/.test(v)?' class="n"':''}>${cell(tab,i,v)}</td>`).join('')}</tr>`).join('')}</tbody></table>`}
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function ask(i,text){const r=Q[i].run(text);clearTimeout(timer);[...$('qs').children].forEach((b,n)=>b.setAttribute('aria-pressed',n===i));
+ tab=r.tab;hit=[];table();$('ans').innerHTML=`<p class="you">You asked: ${esc(text||Q[i].q)}</p><p>Reading Uptick...</p>`;$('log').innerHTML='<li>...</li>';
+ timer=setTimeout(()=>{hit=r.hit;table();
+ $('log').innerHTML=r.log.map(l=>l[0]==='no'?`<li class="no">${l[1]}</li>`:`<li><b>read</b> ${l[0]}: ${l[1]}, ${l[2]} found</li>`).join('');
+ $('ans').innerHTML=`<p class="you">You asked: ${esc(text||Q[i].q)}</p><p><b>${r.head}</b></p><ul>${r.li.map(x=>`<li>${x}</li>`).join('')}</ul>${r.end?`<p>${r.end}</p>`:''}${r.hit.length?`<p class="src">From Uptick: ${r.hit.join(', ')}</p>`:''}`},350)}
+$('qs').innerHTML=Q.map((x,i)=>`<button type="button" data-i="${i}" aria-pressed="false">${x.q}</button>`).join('');
+$('qs').onclick=e=>{const b=e.target.closest('button');if(b)ask(+b.dataset.i)};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b){tab=b.dataset.t;table()}};
+$('f').onsubmit=e=>{e.preventDefault();const v=$('q').value.trim();if(!v)return;const order=[5,0,4,3,1,2],i=order.find(n=>Q[n].k.test(v));
+ if(i===undefined){clearTimeout(timer);[...$('qs').children].forEach(b=>b.setAttribute('aria-pressed',false));hit=[];table();$('log').innerHTML='<li>Nothing was read</li>';$('ans').innerHTML=`<p class="you">You asked: ${esc(v)}</p><p>This sample only knows about jobs, defects, quotes and invoices. The real one passes your question to Claude, which picks what to read.</p>`}else ask(i,v)};
+ask(0);
+</script>
+</body>
+</html>
